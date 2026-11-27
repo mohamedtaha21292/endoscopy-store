@@ -223,6 +223,7 @@ footer.legal{text-align:center; font-size:11px; color:#8AA3A1; margin-top:16px}
       <button class="btn ghost small grow" id="restoreBtn">استرجاع نسخة</button>
       <input type="file" id="restoreFile" accept="application/json,.json" hidden />
     </div>
+    <div class="muted" style="font-size:12px;margin-top:8px">النسخة فيها بيانات المخزن — من غير أسماء مرضى ولا أرقام ملفات.</div>
   </div>
 </section>
 
@@ -247,7 +248,8 @@ footer.legal{text-align:center; font-size:11px; color:#8AA3A1; margin-top:16px}
       <label class="field"><span>الكمية</span><input type="number" id="dQty" min="1" step="1" inputmode="numeric" placeholder="0" /></label>
     </div>
     <label class="field"><span>اسم الصنف</span><select id="dItem"></select></label>
-    <label class="field"><span>المريض / المرجع (اختياري)</span><input type="text" id="dRef" placeholder="ملف 2314 / غرفة المناظير" /></label>
+    <label class="field"><span>المرجع (اختياري)</span><input type="text" id="dRef" placeholder="غرفة المناظير / رقم إيصال" /></label>
+    <div class="muted" style="font-size:12px;margin:-4px 0 9px">من غير أسماء مرضى ولا أرقام ملفات — اكتب رقم الغرفة أو الإيصال.</div>
     <label class="field"><span>ملاحظات (اختياري)</span><input type="text" id="dNote" /></label>
     <div id="dHint" class="muted" style="margin-bottom:8px"></div>
     <button class="btn" id="addDisp" style="width:100%">تسجيل الصرف</button>
@@ -556,6 +558,7 @@ $('#addDisp').onclick = ()=>{
   if(!itemId){ toast('اختار الصنف'); return; }
   if(qty<=0){ toast('اكتب كمية أكبر من صفر'); return; }
   const it = S.items.find(x=>x.id===itemId);
+  if(expState(it).key==='exp' && !confirm(`«${it.ar}» منتهي الصلاحية (${it.exp.split('-').reverse().join('/')}). أسجّل الصرف برضه؟`)) return;
   if(qty > balanceOf(it) && !confirm(`المتاح من «${it.ar}» ${fmt(balanceOf(it))} بس. أسجّل الصرف برضه؟`)) return;
   S.disp.push({id:uid(), date:$('#dDate').value||todayISO(), itemId, qty,
     ref:$('#dRef').value.trim(), note:$('#dNote').value.trim()});
